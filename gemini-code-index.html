@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Piece Pirate Spelling Quest!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1a8cff, #004d99);
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        h1 {
+            font-family: 'Bungee', cursive;
+            color: #ffd700;
+            text-shadow: 4px 4px 0px #cc2900, -2px -2px 0px #000;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ffcc00;
+            margin-bottom: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .game-container {
+            background: #fffdf0;
+            color: #333;
+            border: 8px solid #8b4513;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 0px #5c2d0c, 0 20px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #8b4513;
+            margin-bottom: 20px;
+            border-bottom: 3px dashed #8b4513;
+            padding-bottom: 10px;
+        }
+
+        .clue-box {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #cc2900;
+            margin-bottom: 20px;
+            min-height: 40px;
+        }
+
+        .word-display {
+            font-family: 'Bungee', cursive;
+            font-size: 3rem;
+            letter-spacing: 10px;
+            margin: 20px 0;
+            color: #004d99;
+            min-height: 70px;
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 25px;
+        }
+
+        .key {
+            background: #ffd700;
+            border: 3px solid #cc9900;
+            border-radius: 10px;
+            padding: 12px 0;
+            font-size: 1.4rem;
+            font-family: 'Bungee', cursive;
+            color: #333;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #cc9900;
+            transition: all 0.1s ease;
+        }
+
+        .key:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .key.disabled {
+            background: #ccc;
+            border-color: #999;
+            box-shadow: 0 4px 0 #999;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .btn {
+            font-family: 'Bungee', cursive;
+            background: #ff4500;
+            color: white;
+            border: 4px solid #b33000;
+            border-radius: 12px;
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b33000;
+            margin-top: 15px;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-top: 15px;
+            min-height: 35px;
+        }
+
+        .win-text { color: #28a745; animation: bounce 0.5s infinite alternate; }
+        .lose-text { color: #dc3545; }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏴‍☠️ One Piece 🏴‍☠️</h1>
+    <div class="subtitle">Spelling Quest!</div>
+
+    <div class="game-container">
+        <div class="scoreboard">
+            <div id="score-display">Coins: 💰 0</div>
+            <div id="lives-display">Hearts: ❤️ ❤️ ❤️</div>
+        </div>
+
+        <div id="clue" class="clue-box">Clue goes here!</div>
+        <div id="word-space" class="word-display">_ _ _ _</div>
+        
+        <div id="feedback" class="feedback"></div>
+
+        <div id="keyboard" class="keyboard"></div>
+
+        <button id="next-btn" class="btn" style="display: none;">Next Word ➡️</button>
+    </div>
+
+    <script>
+        // Grade 1 friendly One Piece words
+        const wordList = [
+            { word: "LUFFY", clue: "The Captain who wants to be King of the Pirates! 👒" },
+            { word: "HAT", clue: "Luffy wears a Straw ____ on his head." },
+            { word: "SHIP", clue: "The Going Merry is a pirate ____. ⛵" },
+            { word: "MAP", clue: "Nami draws this to find treasure! 🗺️" },
+            { word: "ZORO", clue: "The cool pirate who fights with 3 swords! ⚔️" },
+            { word: "GOLD", clue: "What shiny treasure is inside the chest? 💰" },
+            { word: "SEA", clue: "Pirates sail across the blue ____." },
+            { word: "NAMI", clue: "The clever navigator of the crew! 🍊" },
+            { word: "MEAT", clue: "Luffy's absolute favorite food! 🍖" },
+            { word: "CHOP", clue: "Tony Tony Chopper can ____! (First part of his name)" }
+        ];
+
+        let currentWordIndex = 0;
+        let currentWord = "";
+        let guessedLetters = [];
+        let score = 0;
+        let lives = 3;
+
+        const clueEl = document.getElementById("clue");
+        const wordSpaceEl = document.getElementById("word-space");
+        const feedbackEl = document.getElementById("feedback");
+        const keyboardEl = document.getElementById("keyboard");
+        const nextBtn = document.getElementById("next-btn");
+        const scoreEl = document.getElementById("score-display");
+        const livesEl = document.getElementById("lives-display");
+
+        // Simple browser-generated sound effects so no external audio files are needed!
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'win') {
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            }
+        }
+
+        function initGame() {
+            currentWord = wordList[currentWordIndex].word;
+            clueEl.textContent = wordList[currentWordIndex].clue;
+            guessedLetters = [];
+            feedbackEl.textContent = "";
+            nextBtn.style.display = "none";
+            updateDisplay();
+            createKeyboard();
+        }
+
+        function updateDisplay() {
+            // Update word placeholders
+            let displayStr = "";
+            for (let char of currentWord) {
+                if (guessedLetters.includes(char)) {
+                    displayStr += char + " ";
+                } else {
+                    displayStr += "_ ";
+                }
+            }
+            wordSpaceEl.textContent = displayStr.trim();
+
+            // Update scores
+            scoreEl.textContent = `Coins: 💰 ${score}`;
+            livesEl.textContent = `Hearts: ${"❤️ ".repeat(lives)}`;
+        }
+
+        function createKeyboard() {
+            keyboardEl.innerHTML = "";
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+            letters.forEach(letter => {
+                const button = document.createElement("button");
+                button.textContent = letter;
+                button.classList.add("key");
+                button.addEventListener("click", () => handleGuess(letter, button));
+                keyboardEl.appendChild(button);
+            });
+        }
+
+        function handleGuess(letter, button) {
+            if (button.classList.contains("disabled") || lives <= 0 || isWordComplete()) return;
+
+            button.classList.add("disabled");
+            button.disabled = true;
+
+            if (currentWord.includes(letter)) {
+                guessedLetters.push(letter);
+                playSound('correct');
+                updateDisplay();
+                
+                if (isWordComplete()) {
+                    score += 10;
+                    playSound('win');
+                    feedbackEl.innerHTML = "<span class='win-text'>⭐ Awesome! You spelled it! ⭐</span>";
+                    scoreEl.textContent = `Coins: 💰 ${score}`;
+                    showNextButton();
+                }
+            } else {
+                lives--;
+                playSound('wrong');
+                updateDisplay();
+                
+                if (lives <= 0) {
+                    feedbackEl.innerHTML = `<span class='lose-text'>Ouch! The word was: <b>${currentWord}</b></span>`;
+                    showNextButton();
+                }
+            }
+        }
+
+        function isWordComplete() {
+            return currentWord.split("").every(letter => guessedLetters.includes(letter));
+        }
+
+        function showNextButton() {
+            // Disable all keyboard keys
+            document.querySelectorAll('.key').forEach(btn => btn.classList.add('disabled'));
+            
+            if (currentWordIndex < wordList.length - 1) {
+                nextBtn.textContent = "Next Word ➡️";
+            } else {
+                nextBtn.textContent = "Play Again! 🔄";
+            }
+            nextBtn.style.display = "inline-block";
+        }
+
+        nextBtn.addEventListener("click", () => {
+            if (lives <= 0 || currentWordIndex === wordList.length - 1) {
+                // Reset whole game
+                currentWordIndex = 0;
+                score = 0;
+                lives = 3;
+            } else {
+                // Next word
+                currentWordIndex++;
+            }
+            initGame();
+        });
+
+        // Start the game loop
+        initGame();
+    </script>
+</body>
+</html>
